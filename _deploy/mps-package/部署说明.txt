@@ -1,0 +1,59 @@
+市场部项目信息管理系统 · 部署说明
+====================================
+
+一、系统要求
+  - Windows 10 / 11 / Server 2016+
+  - Python 3.9.x 64 位（安装时必须勾选 "Add Python to PATH"）
+  - Node.js 18+ 64 位（仅在需要重新构建前端时才需要；本包已包含前端构建产物，可跳过）
+
+二、首次安装
+  1. 解压到英文或中文路径皆可（推荐非系统盘）
+  2. 打开「环境安装」文件夹，双击 python-3.9.13-amd64.exe 安装
+     安装过程中务必勾选 Add Python to PATH，其他默认即可
+  3. 双击 setup_offline.bat
+     - 后端依赖从 wheelhouse 离线安装（无需联网）
+     - 前端已预构建，跳过 npm install / build
+     - 自动初始化数据库，创建管理员 admin / Admin@123456
+     - 若「源数据」目录中放有 Excel，会自动导入该文件作为初始数据
+  4. 如需局域网访问，在管理员 PowerShell 执行：
+     netsh advfirewall firewall add rule name="MPS-8000" dir=in action=allow protocol=TCP localport=8000
+
+三、启动
+  双击 start.bat
+    - 服务在后台静默运行，不会弹出黑色命令行窗口
+    - 若服务尚未启动会自动拉起，就绪后自动打开浏览器
+    - 日志写入 backend\data\server.log
+  本机访问：http://127.0.0.1:8000
+  局域网访问：http://<服务器IP>:8000
+
+  如需开机自动启动：双击 install_autostart.bat（当前用户登录后自动后台运行，
+  日志写入 backend\data\server.log）；取消则双击 uninstall_autostart.bat。
+  注意：它跟随 Windows 账号登录启动，适合服务器设置了自动登录的场景。
+
+四、默认账号
+  管理员：admin / Admin@123456（首次登录强制修改密码）
+
+五、升级与数据备份
+  - 升级前请先在系统设置页手动创建一次备份
+  - 升级包解压后，保留 backend\data\ 目录即可保留历史数据
+  - 定时备份可在「系统设置 → 备份管理」页配置
+
+六、目录结构
+  backend\        后端代码与模板
+  backend\data\   SQLite 数据库、备份、导出、日志（运行时生成）
+  frontend\dist\  前端构建产物
+  wheelhouse\     后端离线依赖（pip --no-index --find-links wheelhouse）
+  源数据\         放置最新 Excel（部署时自动导入，仅首次部署生效）
+  环境安装\       Python / Node.js 安装包
+  setup_offline.bat  离线安装脚本
+  start.bat         启动脚本
+
+七、常见问题
+  Q: 登录时显示「跨站请求已拒绝」？
+  A: 浏览器缓存，Ctrl+F5 强制刷新即可；若仍不行，确认用同一 Host 访问（不要一会儿 localhost 一会儿 127.0.0.1）
+
+  Q: 浏览器打开显示「无法访问此页面」？
+  A: 后端服务没运行，双击 start.bat 启动；如果 start.bat 提示「服务已在运行」但仍打不开，请检查防火墙 8000 端口
+
+  Q: 前端需要重新构建？
+  A: 通常不需要；若升级了前端源码，在开发机执行 npm install && npm run build 后把 frontend\dist\ 覆盖到部署机即可
